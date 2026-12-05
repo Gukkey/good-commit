@@ -22,7 +22,6 @@ export const COMMIT_TYPES = [
   {
     type: 'docs',
     title: 'Documentation',
-    semver: 'PATCH',
     badgeColor: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30',
     accentColor: 'border-blue-500 text-blue-500',
     description: 'Documentation only changes',
@@ -32,7 +31,6 @@ export const COMMIT_TYPES = [
   {
     type: 'style',
     title: 'Styles',
-    semver: 'PATCH',
     badgeColor: 'bg-pink-500/15 text-pink-600 dark:text-pink-400 border-pink-500/30',
     accentColor: 'border-pink-500 text-pink-500',
     description: 'Formatting, missing semi-colons, whitespace (no code change)',
@@ -42,7 +40,6 @@ export const COMMIT_TYPES = [
   {
     type: 'refactor',
     title: 'Code Refactoring',
-    semver: 'PATCH',
     badgeColor: 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/30',
     accentColor: 'border-violet-500 text-violet-500',
     description: 'A code change that neither fixes a bug nor adds a feature',
@@ -52,7 +49,6 @@ export const COMMIT_TYPES = [
   {
     type: 'perf',
     title: 'Performance',
-    semver: 'PATCH',
     badgeColor: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
     accentColor: 'border-amber-500 text-amber-500',
     description: 'A code change that improves performance',
@@ -62,7 +58,6 @@ export const COMMIT_TYPES = [
   {
     type: 'test',
     title: 'Tests',
-    semver: 'NONE',
     badgeColor: 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/30',
     accentColor: 'border-teal-500 text-teal-500',
     description: 'Adding missing tests or correcting existing tests',
@@ -72,7 +67,6 @@ export const COMMIT_TYPES = [
   {
     type: 'build',
     title: 'Build System',
-    semver: 'PATCH',
     badgeColor: 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30',
     accentColor: 'border-orange-500 text-orange-500',
     description: 'Changes that affect the build system or external dependencies',
@@ -82,7 +76,6 @@ export const COMMIT_TYPES = [
   {
     type: 'ci',
     title: 'CI / CD',
-    semver: 'NONE',
     badgeColor: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/30',
     accentColor: 'border-cyan-500 text-cyan-500',
     description: 'Changes to CI configuration files and scripts',
@@ -92,7 +85,6 @@ export const COMMIT_TYPES = [
   {
     type: 'chore',
     title: 'Chores',
-    semver: 'NONE',
     badgeColor: 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/30',
     accentColor: 'border-slate-500 text-slate-500',
     description: 'Other changes that do not modify src or test files',
@@ -102,7 +94,6 @@ export const COMMIT_TYPES = [
   {
     type: 'revert',
     title: 'Reverts',
-    semver: 'PATCH',
     badgeColor: 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30',
     accentColor: 'border-red-500 text-red-500',
     description: 'Reverts a previous commit',

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">good-commit</title>
+  <defs>
+    <linearGradient id="border" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#4f46e5" />
+      <stop offset="0.55" stop-color="#6366f1" />
+      <stop offset="1" stop-color="#22d3ee" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#border)" />
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="#020617" />
+  <path d="M164 256C214 176 298 176 348 256" fill="none" stroke="#22d3ee" stroke-width="22" stroke-linecap="round" />
+  <circle cx="164" cy="256" r="30" fill="#020617" stroke="#22d3ee" stroke-width="20" />
+  <circle cx="348" cy="256" r="30" fill="#22d3ee" />
+</svg>

@@ -29,8 +29,9 @@ const ICON_MAP = {
   RotateCcw,
 };
 
-export default function TypeSelector({ selectedType, onSelectType }) {
+export default function TypeSelector({ selectedType, onSelectType, isBreaking = false }) {
   const current = COMMIT_TYPES.find((t) => t.type === selectedType) || COMMIT_TYPES[0];
+  const semverLabel = isBreaking ? 'MAJOR' : current.semver;
 
   return (
     <div className="space-y-3">
@@ -40,9 +41,11 @@ export default function TypeSelector({ selectedType, onSelectType }) {
           <span>1. Commit Type</span>
           <span className="text-rose-500">*</span>
         </label>
-        <span className="text-xs text-slate-500 dark:text-slate-400">
-          SemVer: <strong className="font-semibold text-indigo-600 dark:text-indigo-400">{current.semver}</strong>
-        </span>
+        {semverLabel && (
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            SemVer: <strong className="font-semibold text-indigo-600 dark:text-indigo-400">{semverLabel}</strong>
+          </span>
+        )}
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
@@ -66,9 +69,11 @@ export default function TypeSelector({ selectedType, onSelectType }) {
                 <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 group-hover:text-indigo-500'}`}>
                   <Icon className="w-3.5 h-3.5" />
                 </div>
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${item.badgeColor}`}>
-                  {item.semver}
-                </span>
+                {item.semver && (
+                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${item.badgeColor}`}>
+                    {item.semver}
+                  </span>
+                )}
               </div>
               <span className="font-mono text-sm font-bold text-slate-900 dark:text-white">
                 {item.type}

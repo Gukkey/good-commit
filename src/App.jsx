@@ -9,6 +9,7 @@ import GitmojiPicker from './components/GitmojiPicker';
 import PreviewCard from './components/PreviewCard';
 import CommitHistoryModal from './components/CommitHistoryModal';
 import CheatSheetModal from './components/CheatSheetModal';
+import FaqSection from './components/FaqSection';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useTheme, getNextTheme } from './hooks/useTheme';
 import { COMMON_SCOPES_PRESETS, QUICK_TEMPLATES } from './constants/commitTypes';
@@ -285,6 +286,7 @@ export default function App() {
             <TypeSelector
               selectedType={type}
               onSelectType={handleSelectType}
+              isBreaking={isBreaking}
             />
 
             {/* Gitmoji Picker & Configuration */}
@@ -360,10 +362,12 @@ export default function App() {
         </div>
       </main>
 
+      <FaqSection />
+
       {/* Footer */}
       <footer className="mt-auto border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-500">
         <p>
-          Adheres to <a href="https://www.conventionalcommits.org" target="_blank" rel="noreferrer" className="text-indigo-500 hover:underline">Conventional Commits 1.0.0</a> &middot; Powered by <a href="https://gitmoji.dev" target="_blank" rel="noreferrer" className="text-amber-500 hover:underline">gitmoji.dev</a> &middot; Built with React & Tailwind CSS
+          Adheres to <a href="https://www.conventionalcommits.org" target="_blank" rel="noreferrer" className="text-indigo-500 hover:underline">Conventional Commits 1.0.0</a> &middot; Powered by <a href="https://gitmoji.dev" target="_blank" rel="noreferrer" className="text-amber-500 hover:underline">gitmoji.dev</a> &middot; Built with React & Tailwind CSS &middot; <a href="https://github.com/Gukkey/good-commit" target="_blank" rel="noreferrer" className="text-slate-600 dark:text-slate-300 hover:underline">View on GitHub</a>
         </p>
       </footer>
 

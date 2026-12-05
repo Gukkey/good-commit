@@ -74,7 +74,7 @@ export default function CheatSheetModal({ isOpen, onClose }) {
                   PATCH (0.0.x)
                 </span>
                 <p className="text-xs mt-1 text-slate-700 dark:text-slate-300">
-                  <code className="font-mono text-blue-600 font-bold">fix</code>, <code className="font-mono">perf</code>, <code className="font-mono">refactor</code> commits that patch code.
+                  <code className="font-mono text-blue-600 font-bold">fix</code> commits that patch code. Other types have no effect on the version unless the commit marks a breaking change.
                 </p>
               </div>
             </div>
@@ -101,9 +101,11 @@ export default function CheatSheetModal({ isOpen, onClose }) {
                         {t.type}
                       </td>
                       <td className="py-2 px-3">
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded border ${t.badgeColor}`}>
-                          {t.semver}
-                        </span>
+                        {t.semver && (
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded border ${t.badgeColor}`}>
+                            {t.semver}
+                          </span>
+                        )}
                       </td>
                       <td className="py-2 px-3 font-sans text-slate-600 dark:text-slate-300">
                         {t.description}
@@ -143,18 +145,30 @@ export default function CheatSheetModal({ isOpen, onClose }) {
             </div>
           </div>
 
-          {/* Rules and Best Practices */}
+          {/* Rules and conventions */}
           <div className="space-y-2">
             <h4 className="font-semibold text-slate-900 dark:text-white text-base">
-              Key Rules from v1.0.0 Specification
+              Rules and conventions
             </h4>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              The spec requires the structure below. The style points after it are conventions most teams use, even though the spec does not require them.
+            </p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300 pt-1">
+              Required by the spec
+            </p>
+            <ul className="space-y-1.5 text-xs list-disc list-inside text-slate-600 dark:text-slate-400">
+              <li>Separate the subject from the body with a blank line, and the body from the footers with another blank line.</li>
+              <li>Write footers as git trailers: <code className="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">Token: Value</code> or <code className="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">Token #Value</code>. Use hyphens instead of spaces in a token, apart from <code className="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">BREAKING CHANGE</code>.</li>
+              <li><code className="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">BREAKING CHANGE</code> must be uppercase. The spec allows any other casing, as long as a team stays consistent.</li>
+            </ul>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300 pt-1">
+              Common conventions
+            </p>
             <ul className="space-y-1.5 text-xs list-disc list-inside text-slate-600 dark:text-slate-400">
               <li>Use imperative, present tense in the description (e.g. "change", not "changed" or "changes").</li>
-              <li>Don't capitalize the first letter of the description.</li>
-              <li>No period (dot) at the end of the subject line.</li>
-              <li>Separate the subject from the body with a blank line.</li>
-              <li>Limit the subject line to 50 characters (max 72).</li>
-              <li>Footers follow git trailer conventions: <code className="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">Token: Value</code> or <code className="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">Token #Value</code>.</li>
+              <li>Start the description lowercase.</li>
+              <li>Leave the trailing period off the subject line.</li>
+              <li>Keep the subject line to 50 characters when you can. 72 characters is a common upper limit.</li>
             </ul>
           </div>
         </div>
