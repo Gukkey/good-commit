@@ -5,6 +5,23 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='18' r='3'/%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M6 9a9 9 0 0 1 9 9'/%3E%3C/svg%3E" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>good-commit | Conventional Commit Generator</title>
+    <script>
+      // Apply the saved theme (or the OS setting when set to "system") before
+      // the first paint so there is no flash of the wrong theme on load.
+      // Keep in sync with src/hooks/useTheme.js.
+      (function () {
+        try {
+          var stored = JSON.parse(localStorage.getItem('goodcommit_theme') || 'null');
+          var theme = ['light', 'dark', 'system'].indexOf(stored) !== -1 ? stored : 'system';
+          var isDark =
+            theme === 'dark' ||
+            (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) document.documentElement.classList.add('dark');
+        } catch (e) {
+          /* localStorage unavailable - React will apply the theme on mount */
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">

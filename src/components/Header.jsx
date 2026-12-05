@@ -3,22 +3,27 @@ import {
   GitCommit,
   Sun,
   Moon,
+  Monitor,
   HelpCircle,
   History,
   Sparkles,
   RotateCcw,
 } from "lucide-react";
 import { QUICK_TEMPLATES } from "../constants/commitTypes";
+import { getNextTheme } from "../hooks/useTheme";
 
 export default function Header({
-  isDark,
-  toggleTheme,
+  theme,
+  onCycleTheme,
   onOpenCheatSheet,
   onOpenHistory,
   historyCount,
   onApplyTemplate,
   onReset,
 }) {
+  const titleCase = (value) => value.charAt(0).toUpperCase() + value.slice(1);
+  const themeTitle = `Theme: ${titleCase(theme)} — switch to ${titleCase(getNextTheme(theme))}`;
+
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md transition-colors">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
@@ -108,17 +113,20 @@ export default function Header({
             <span className="hidden md:inline">Cheat Sheet</span>
           </button>
 
-          {/* Dark / Light Toggle */}
+          {/* Theme cycle: Light -> Dark -> System */}
           <button
             type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
+            onClick={onCycleTheme}
+            aria-label={themeTitle}
+            title={themeTitle}
             className="p-1.5 sm:p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors"
           >
-            {isDark ? (
+            {theme === 'dark' ? (
+              <Moon className="w-4 h-4 text-indigo-600 hover:-rotate-12 transition-transform" />
+            ) : theme === 'light' ? (
               <Sun className="w-4 h-4 text-amber-400 hover:rotate-45 transition-transform" />
             ) : (
-              <Moon className="w-4 h-4 text-indigo-600 hover:-rotate-12 transition-transform" />
+              <Monitor className="w-4 h-4 text-slate-500 dark:text-slate-400" />
             )}
           </button>
         </div>

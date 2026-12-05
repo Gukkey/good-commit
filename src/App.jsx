@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Header from './components/Header';
 import TypeSelector from './components/TypeSelector';
 import ScopeManager from './components/ScopeManager';
@@ -10,24 +10,17 @@ import PreviewCard from './components/PreviewCard';
 import CommitHistoryModal from './components/CommitHistoryModal';
 import CheatSheetModal from './components/CheatSheetModal';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { useTheme, getNextTheme } from './hooks/useTheme';
 import { COMMON_SCOPES_PRESETS, QUICK_TEMPLATES } from './constants/commitTypes';
 import { TYPE_TO_GITMOJI, BREAKING_GITMOJI } from './constants/gitmojis';
 
 export default function App() {
-  // Theme state persisted in localStorage
-  const [theme, setTheme] = useLocalStorage('goodcommit_theme', 'dark');
-  const isDark = theme === 'dark';
+  // Theme state persisted in localStorage. 'system' (the default for new
+  // visitors) follows the OS theme and updates live when it changes.
+  const { theme, setTheme } = useTheme();
 
-  useEffect(() => {
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [isDark]);
-
-  const toggleTheme = () => {
-    setTheme(isDark ? 'light' : 'dark');
+  const cycleTheme = () => {
+    setTheme(getNextTheme(theme));
   };
 
   // Cached scopes in localStorage
@@ -252,8 +245,8 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans">
       <Header
-        isDark={isDark}
-        toggleTheme={toggleTheme}
+        theme={theme}
+        onCycleTheme={cycleTheme}
         onOpenCheatSheet={() => setIsCheatSheetOpen(true)}
         onOpenHistory={() => setIsHistoryOpen(true)}
         historyCount={history.length}
