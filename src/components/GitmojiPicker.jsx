@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Smile, 
   Search, 
@@ -21,9 +21,18 @@ export default function GitmojiPicker({
   autoSyncType,
   onToggleAutoSync,
   currentType,
+  resetKey = 0,
 }) {
   const [search, setSearch] = useState('');
   const [selectedSemver, setSelectedSemver] = useState('all'); // 'all' | 'major' | 'minor' | 'patch'
+
+  // Reset the catalog filters whenever the whole form is replaced
+  // (reset or template load), so the auto-synced gitmoji stays visible.
+  useEffect(() => {
+    if (!resetKey) return;
+    setSearch('');
+    setSelectedSemver('all');
+  }, [resetKey]);
 
   // Current active gitmoji object
   const currentGitmojiObj = useMemo(() => {

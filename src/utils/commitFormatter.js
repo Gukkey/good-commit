@@ -111,23 +111,95 @@ export function formatCommit({
 }
 
 /**
+ * UTF-8 -> base64 that works in the browser (no Buffer available).
+ */
+function toBase64Utf8(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = '';
+  bytes.forEach((b) => {
+    binary += String.fromCharCode(b);
+  });
+  return btoa(binary);
+}
+
+/**
+ * Quote a single argument for the given shell so that every character
+ * (quotes, apostrophes, backslashes, $, backticks, !, newlines, emojis)
+ * is preserved verbatim.
+ *
+ * - bash/zsh/Git Bash: single quotes, with embedded ' escaped as '\\''.
+ * - powershell: PowerShell single quotes with '' for embedded '. Only used
+ *   for the bash-style -m fallback; PowerShell itself prefers the here-string
+ *   form produced by generateCommitCommand().
+ */
+export function quoteShellArg(value, shell = 'bash') {
+  if (shell === 'powershell') {
+    return `'${String(value).replace(/'/g, "''")}'`;
+  }
+  return `'${String(value).replace(/'/g, "'\\''")}'`;
+}
+
+/**
+ * Build a PowerShell here-string command that pipes the full message to
+ * `git commit -F -`. The here-string is literal, so no character needs
+ * escaping. Falls back to a base64 stdin form when the message contains a
+ * line that would prematurely close the here-string ('@ at column 0).
+ */
+function buildPowerShellCommand(text) {
+  const hasHereStringTerminator = /(^|\n)'@(\r?\n|$)/.test(text);
+  if (hasHereStringTerminator) {
+    const b64 = toBase64Utf8(text);
+    return `$OutputEncoding = [Text.UTF8Encoding]::new(); [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${b64}')) | git commit -F -`;
+  }
+  const body = text.endsWith('\n') ? text : `${text}\n`;
+  return `$OutputEncoding = [Text.UTF8Encoding]::new(); @'\n${body}'@ | git commit -F -`;
+}
+
+/**
+ * Build a runnable `git commit` command for the given message text.
+ *
+ * shell: 'bash' | 'powershell'
+ * - bash: multiple -m flags, each paragraph single-quoted (POSIX-safe).
+ * - powershell: literal here-string piped to git commit -F - (safe for
+ *   every character in Windows PowerShell 5.1 and PowerShell 7).
+ */
+export function generateCommitCommand(text, options = {}) {
+  const shell = (options && options.shell) || 'bash';
+  const value = text == null ? '' : String(text);
+
+  if (shell === 'powershell') {
+    return buildPowerShellCommand(value);
+  }
+
+  const paragraphs = value.split(/\n\n+/).filter(Boolean);
+  if (paragraphs.length === 0) {
+    return `git commit -m ${quoteShellArg(value, 'bash')}`;
+  }
+  const flags = paragraphs.map((p) => `-m ${quoteShellArg(p, 'bash')}`);
+  return `git commit ${flags.join(' ')}`;
+}
+
+/**
  * Generate git CLI commands in different styles
  */
-export function generateGitCommand(commitData, style = 'multiple-m') {
+export function generateGitCommand(commitData, style = 'multiple-m', shell = 'bash') {
   const { header, body, footers, fullMessage } = formatCommit(commitData);
 
+  if (shell === 'powershell') {
+    return generateCommitCommand(fullMessage, { shell: 'powershell' });
+  }
+
   if (style === 'single') {
-    const escaped = fullMessage.replace(/"/g, '\\"');
-    return `git commit -m "${escaped}"`;
+    return `git commit -m ${quoteShellArg(fullMessage, 'bash')}`;
   }
 
   if (style === 'multiple-m') {
-    const flags = [`-m "${header.replace(/"/g, '\\"')}"`];
+    const flags = [`-m ${quoteShellArg(header, 'bash')}`];
     if (body) {
-      flags.push(`-m "${body.replace(/"/g, '\\"')}"`);
+      flags.push(`-m ${quoteShellArg(body, 'bash')}`);
     }
     if (footers.length > 0) {
-      flags.push(`-m "${footers.join('\n').replace(/"/g, '\\"')}"`);
+      flags.push(`-m ${quoteShellArg(footers.join('\n'), 'bash')}`);
     }
     return `git commit ${flags.join(' ')}`;
   }
@@ -136,7 +208,7 @@ export function generateGitCommand(commitData, style = 'multiple-m') {
     return `git commit -F - << 'EOF'\n${fullMessage}\nEOF`;
   }
 
-  return `git commit -m "${header}"`;
+  return `git commit -m ${quoteShellArg(header, 'bash')}`;
 }
 
 /**

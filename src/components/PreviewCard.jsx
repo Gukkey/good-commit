@@ -10,7 +10,7 @@ import {
   RotateCcw,
   TerminalSquare
 } from 'lucide-react';
-import { formatCommit, validateCommit } from '../utils/commitFormatter';
+import { formatCommit, validateCommit, generateCommitCommand } from '../utils/commitFormatter';
 import { GITMOJIS } from '../constants/gitmojis';
 import GitGraphPreview from './GitGraphPreview';
 
@@ -53,6 +53,11 @@ export default function PreviewCard({
   const [copySuccess, setCopySuccess] = useState('');
   const [message, setMessage] = useState('');
   const [isManuallyEdited, setIsManuallyEdited] = useState(false);
+  const [shell, setShell] = useState(() =>
+    typeof navigator !== 'undefined' && /Windows/i.test(navigator.userAgent)
+      ? 'powershell'
+      : 'bash'
+  );
 
   const { fullMessage } = formatCommit(commitData);
   const validationIssues = validateCommit(commitData);
@@ -136,20 +141,10 @@ export default function PreviewCard({
     }
   };
 
-  // In Git, multiple -m flags automatically concatenate as separate paragraphs (multiline)
-  const generateMultiLineGitCommand = (text) => {
-    const paragraphs = text.split(/\n\n+/).filter(Boolean);
-    if (paragraphs.length === 0) {
-      return `git commit -m "${text.replace(/"/g, '\\"')}"`;
-    }
-    const flags = paragraphs.map((p) => `-m "${p.replace(/"/g, '\\"')}"`);
-    return `git commit ${flags.join(' ')}`;
-  };
-
-  // Copy git command with multiple -m flags for multiline commit
+  // Copy git command (shell-aware: PowerShell here-string / Bash -m flags)
   const handleCopyCommand = async () => {
     try {
-      const cmd = generateMultiLineGitCommand(message);
+      const cmd = generateCommitCommand(message, { shell });
       await navigator.clipboard.writeText(cmd);
       setCopySuccess('command');
       setTimeout(() => setCopySuccess(''), 2000);
@@ -229,7 +224,28 @@ export default function PreviewCard({
                 <span>Save</span>
               </button>
 
-              {/* Copy Git Command (using multiple -m for multiline paragraphs) */}
+              {/* Shell selector for the copied command */}
+              <div
+                className="inline-flex rounded-md p-0.5 bg-slate-800 border border-slate-700"
+                title="Shell the copied command targets"
+              >
+                {['powershell', 'bash'].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setShell(s)}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                      shell === s
+                        ? 'bg-indigo-600 text-white'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {s === 'powershell' ? 'PS' : 'Bash'}
+                  </button>
+                ))}
+              </div>
+
+              {/* Copy Git Command (shell-aware) */}
               <button
                 type="button"
                 onClick={handleCopyCommand}
@@ -238,7 +254,11 @@ export default function PreviewCard({
                     ? 'bg-emerald-600 text-white border-emerald-500'
                     : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
                 }`}
-                title="Copies git commit command with multiple -m flags for multiline paragraphs"
+                title={
+                  shell === 'powershell'
+                    ? 'Copies a PowerShell-safe command (here-string, works in PS 5.1 and 7)'
+                    : 'Copies a bash/zsh-safe command (single-quoted -m flags)'
+                }
               >
                 {copySuccess === 'command' ? (
                   <>
@@ -248,7 +268,7 @@ export default function PreviewCard({
                 ) : (
                   <>
                     <TerminalSquare className="w-3.5 h-3.5 text-indigo-400" />
-                    <span>Copy git -m</span>
+                    <span>Copy git cmd</span>
                   </>
                 )}
               </button>
@@ -281,7 +301,9 @@ export default function PreviewCard({
           {/* Explanation note for multiple -m flags */}
           <div className="text-[11px] text-slate-500 flex items-center justify-between">
             <span>
-              💡 In Git, multiple <code className="text-slate-400 font-mono font-semibold">-m</code> flags create separate paragraphs (header, body, footers).
+              {shell === 'powershell'
+                ? 'PowerShell: a literal here-string is piped to git commit -F -, so quotes, $, backticks and emojis are preserved verbatim.'
+                : 'Bash/zsh: single-quoted -m flags keep every character literal, including quotes and apostrophes.'}
             </span>
           </div>
         </div>

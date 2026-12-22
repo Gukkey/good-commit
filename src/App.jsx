@@ -205,6 +205,7 @@ export default function App() {
     setIssues([]);
     setCoAuthors([]);
     setCustomFooters([]);
+    setAutoSyncGitmoji(true);
     bumpHeaderSync();
     resetEditableMessage();
   };
@@ -302,6 +303,7 @@ export default function App() {
               autoSyncType={autoSyncGitmoji}
               onToggleAutoSync={setAutoSyncGitmoji}
               currentType={type}
+              resetKey={messageResetKey}
             />
 
             {/* 2. Scope & LocalStorage Cache */}
